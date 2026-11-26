@@ -12,10 +12,7 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import br.com.embarcai.R;
-import br.com.embarcai.data.Localizador;
 import br.com.embarcai.data.Modelos;
 import br.com.embarcai.data.Sessao;
 import com.google.android.material.button.MaterialButton;
@@ -23,45 +20,31 @@ import com.google.android.material.textfield.TextInputEditText;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 
 public class HomeActivity extends Tela {
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private ActivityResultLauncher<String[]> pedidoLocal;
 
     private TextInputEditText busca;
     private LinearLayout sugestoes;
     private TextView erro;
     private TextView servidor;
     private MaterialButton solicitar;
-    private MaterialButton perto;
     private MaterialButton entrar;
     private MaterialButton meusDados;
     private ProgressBar progresso;
     private List<Modelos.Linha> linhas = Collections.emptyList();
-    private Double lat;
-    private Double lng;
-    private boolean localizando;
     private int geracao;
     private Runnable buscaAgendada;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        pedidoLocal = registerForActivityResult(
-            new ActivityResultContracts.RequestMultiplePermissions(),
-            resultado -> {
-                if (Localizador.permitido(this)) buscarPerto();
-                else mostrarErro(erro, getString(R.string.permita_local));
-            }
-        );
         setContentView(R.layout.activity_home);
         busca = findViewById(R.id.busca);
         sugestoes = findViewById(R.id.sugestoes);
         erro = findViewById(R.id.erro);
         servidor = findViewById(R.id.servidor);
         solicitar = findViewById(R.id.solicitar);
-        perto = findViewById(R.id.perto);
         entrar = findViewById(R.id.entrar);
         meusDados = findViewById(R.id.meusDados);
         progresso = findViewById(R.id.progresso);
@@ -73,7 +56,6 @@ public class HomeActivity extends Tela {
             @Override public void afterTextChanged(Editable s) { agendar(); }
         });
         findViewById(R.id.consultar).setOnClickListener(v -> consultar());
-        perto.setOnClickListener(v -> pedirLocal());
         solicitar.setOnClickListener(v -> Rotas.abrir(this, "/solicitar-linha?codigo=" + android.net.Uri.encode(textoBusca())));
         findViewById(R.id.assistente).setOnClickListener(v -> Rotas.abrir(this, "/assistente"));
         findViewById(R.id.sobre).setOnClickListener(v -> Rotas.abrir(this, "/sobre"));
@@ -136,48 +118,11 @@ public class HomeActivity extends Tela {
         handler.postDelayed(buscaAgendada, 180);
     }
 
-    private void pedirLocal() {
-        if (Localizador.permitido(this)) {
-            buscarPerto();
-            return;
-        }
-        pedidoLocal.launch(new String[] {
-            android.Manifest.permission.ACCESS_FINE_LOCATION,
-            android.Manifest.permission.ACCESS_COARSE_LOCATION
-        });
-    }
-
-    private void buscarPerto() {
-        localizando = true;
-        perto.setEnabled(false);
-        perto.setText(R.string.atualizando_local);
-        mostrarErro(erro, null);
-        Localizador.posicao(this, new Localizador.Ponto() {
-            @Override
-            public void onPonto(double latitude, double longitude) {
-                lat = latitude;
-                lng = longitude;
-                localizando = false;
-                perto.setEnabled(true);
-                perto.setText(R.string.atualizar_local);
-                buscar();
-            }
-
-            @Override
-            public void onErro(String mensagem) {
-                localizando = false;
-                perto.setEnabled(true);
-                perto.setText(lat == null ? R.string.linhas_perto : R.string.atualizar_local);
-                mostrarErro(erro, mensagem);
-            }
-        });
-    }
-
     private void buscar() {
         int atual = ++geracao;
         String q = textoBusca();
         progresso.setVisibility(View.VISIBLE);
-        api.listarLinhas(q, lat, lng, new br.com.embarcai.data.Api.Callback<>() {
+        api.listarLinhas(q, null, null, new br.com.embarcai.data.Api.Callback<>() {
             @Override
             public void onSuccess(List<Modelos.Linha> lista) {
                 if (atual != geracao) return;
@@ -208,17 +153,16 @@ public class HomeActivity extends Tela {
             View item = inflater.inflate(R.layout.item_linha, sugestoes, false);
             ((TextView) item.findViewById(R.id.badge)).setText(linha.codigo);
             ((TextView) item.findViewById(R.id.nome)).setText(linha.nome);
-            String detalhe = linha.distanciaKm == null
-                ? getString(R.string.trajeto, linha.origem, linha.destino)
-                : String.format(Locale.forLanguageTag("pt-BR"), getString(R.string.km_de_voce), linha.distanciaKm);
-            ((TextView) item.findViewById(R.id.detalhe)).setText(detalhe);
+            ((TextView) item.findViewById(R.id.detalhe)).setText(
+                getString(R.string.trajeto, linha.origem, linha.destino)
+            );
             item.setOnClickListener(v -> Rotas.abrir(this, "/linha/" + linha.codigo));
             sugestoes.addView(item);
         }
     }
 
     private List<Modelos.Linha> visiveis(String q) {
-        if (!q.isEmpty() || lat != null) {
+        if (!q.isEmpty()) {
             return new ArrayList<>(linhas.subList(0, Math.min(6, linhas.size())));
         }
         for (Modelos.Linha linha : linhas) {

@@ -129,6 +129,7 @@ public class RelatarActivity extends Tela {
             if (!enviando) galeria.launch("image/*");
         });
         removerFoto.setOnClickListener(v -> limparFoto());
+        geo.setOnClickListener(v -> pedirLocal());
         if (Localizador.permitido(this)) capturarLocal();
         else pedidoLocal.launch(new String[] {
             android.Manifest.permission.ACCESS_FINE_LOCATION,
@@ -139,6 +140,7 @@ public class RelatarActivity extends Tela {
     @Override
     protected void onDestroy() {
         if (classificarAgendado != null) handler.removeCallbacks(classificarAgendado);
+        Localizador.parar();
         super.onDestroy();
     }
 
@@ -194,28 +196,38 @@ public class RelatarActivity extends Tela {
             ? android.view.View.VISIBLE : android.view.View.GONE);
     }
 
+    private void pedirLocal() {
+        if (Localizador.permitido(this)) capturarLocal();
+        else pedidoLocal.launch(new String[] {
+            android.Manifest.permission.ACCESS_FINE_LOCATION,
+            android.Manifest.permission.ACCESS_COARSE_LOCATION
+        });
+    }
+
     private void capturarLocal() {
         geo.setText(R.string.obtendo_local);
         Localizador.posicao(this, new Localizador.Ponto() {
             @Override
             public void onPonto(double latitude, double longitude) {
+                if (isDestroyed()) return;
                 lat = latitude;
                 lng = longitude;
+                local = Localizador.rotulo(RelatarActivity.this, latitude, longitude);
+                geo.setText("📍 " + local);
                 Localizador.nome(RelatarActivity.this, latitude, longitude, new br.com.embarcai.data.Api.Callback<>() {
                     @Override public void onSuccess(String nome) {
+                        if (isDestroyed() || lat == null || lng == null) return;
+                        if (Math.abs(lat - latitude) > 0.00001 || Math.abs(lng - longitude) > 0.00001) return;
                         local = nome;
                         geo.setText("📍 " + nome);
                     }
-                    @Override public void onError(String mensagemErro) {
-                        local = getString(R.string.local_capturado);
-                        geo.setText("📍 " + local);
-                    }
+                    @Override public void onError(String mensagemErro) {}
                 });
             }
 
             @Override
             public void onErro(String mensagemErro) {
-                geo.setText(R.string.gps_falhou);
+                if (!isDestroyed()) geo.setText(mensagemErro);
             }
         });
     }

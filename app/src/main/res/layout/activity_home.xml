@@ -103,14 +103,6 @@
             android:text="@string/consultar" />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/perto"
-            style="@style/BotaoContorno"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/linhas_perto" />
-
-        <com.google.android.material.button.MaterialButton
             android:id="@+id/assistente"
             style="@style/Link"
             android:layout_width="wrap_content"

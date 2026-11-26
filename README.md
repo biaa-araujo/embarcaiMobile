@@ -4,7 +4,7 @@ Aplicativo Android nativo, em Java, dos alertas colaborativos de ônibus do Emba
 
 ## O que o app faz
 
-- Consulta de linha e linhas perto de você
+- Consulta de linha pelo número
 - Ocorrências com foto do trajeto, confirmação e previsão da IA
 - Relato com classificação automática do texto
 - QR Code que abre a linha no aplicativo

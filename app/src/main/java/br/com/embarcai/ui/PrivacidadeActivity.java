@@ -25,7 +25,7 @@ public class PrivacidadeActivity extends AppCompatActivity {
         String[][] itens = {
             {"Conta", "Nome, e-mail e senha. A senha fica gravada só como hash BCrypt, nunca em texto puro."},
             {"Alerta", "Tipo, mensagem e o nome de quem avisou. O alerta some da listagem ativa depois de 2 horas."},
-            {"Localização", "Só entra se você permitir o GPS, para mostrar o ponto do alerta ou as linhas perto de você."},
+            {"Localização", "Só entra se você permitir o GPS, para marcar o ponto do alerta."},
             {"Consentimento", "A conta só é criada depois que você aceita este tratamento. A data fica registrada."},
             {"Seus direitos", "Em Meus dados você vê o que a conta guarda e pode apagá-la. O alerta continua na linha, sem o seu nome."},
             {"Acesso", "Relato e confirmação exigem login. Há limite de envios e a mesma ocorrência não se repete em 30 minutos."}

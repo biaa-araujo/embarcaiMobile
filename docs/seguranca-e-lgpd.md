@@ -10,7 +10,7 @@ Neste repositório o passageiro usa o aplicativo Android. Não há site. O Embar
 | E-mail | Cadastro e login | Identificar a conta e impedir cadastro duplicado | Não aparece na tela pública da linha |
 | Senha | Cadastro e login | Autenticar o passageiro | Não é gravada em texto puro e não volta na API |
 | Data do consentimento | Aceite no cadastro | Registrar que a conta foi criada com autorização | Não substitui o texto da página de privacidade |
-| Localização | GPS, só se o aplicativo permitir | Mostrar o ponto do alerta ou as linhas perto | Não é coletada em segundo plano |
+| Localização | GPS, só se o aplicativo permitir | Marcar o ponto do alerta | Não é coletada em segundo plano |
 | Alerta | Relato na linha | Avisar trânsito, alagamento, bloqueio ou acidente | Some da listagem ativa depois de 2 horas |
 
 A base usada no protótipo é o consentimento do cadastro (art. 7º, I, da LGPD). Sem o aceite, `POST /api/cadastrar` responde 400 e a conta não é criada.

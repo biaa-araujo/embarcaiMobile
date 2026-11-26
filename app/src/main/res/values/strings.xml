@@ -6,9 +6,6 @@
     <string name="home_sub">Problemas no caminho? Confira os alertas da sua linha e embarca aí.</string>
     <string name="numero_linha">Número da linha</string>
     <string name="consultar">Consultar</string>
-    <string name="linhas_perto">Linhas perto de mim</string>
-    <string name="atualizando_local">Localizando…</string>
-    <string name="atualizar_local">Atualizar localização</string>
     <string name="assistente">Perguntar ao assistente</string>
     <string name="entrar">Entrar</string>
     <string name="meus_dados">Meus dados</string>
@@ -17,7 +14,7 @@
     <string name="area_equipe">Área da equipe</string>
     <string name="solicitar_linha">Solicitar cadastro desta linha</string>
     <string name="sem_linha">Nenhuma linha cadastrada com esse código.</string>
-    <string name="digite_linha">Digite o número da linha ou use sua localização.</string>
+    <string name="digite_linha">Digite o número da linha.</string>
     <string name="carregando_linha">Carregando linha…</string>
     <string name="ocorrencias">Ocorrências ativas</string>
     <string name="sem_ocorrencia">Nenhuma ocorrência nas últimas 2 horas.</string>
@@ -86,10 +83,11 @@
     <string name="fotos_ajuda">Veja como está o caminho agora.</string>
     <string name="usar">Usar</string>
     <string name="obtendo_local">Obtendo sua localização…</string>
-    <string name="gps_falhou">Não foi possível pegar o GPS. O relato ainda pode ser enviado.</string>
+    <string name="gps_falhou">Não foi possível pegar o GPS. Toque aqui para tentar de novo. O relato ainda pode ser enviado.</string>
+    <string name="gps_emulador">O emulador ainda não tem um ponto. No painel dele, abra os três pontinhos, vá em Location, escolha um lugar e envie. Toque aqui para tentar de novo.</string>
     <string name="sem_gps">Este aparelho não tem GPS.</string>
     <string name="ative_local">Ative a localização do aparelho.</string>
-    <string name="permita_local">Permita o acesso à localização para ver as linhas perto de você.</string>
+    <string name="permita_local">Permita o acesso à localização para marcar o ponto do alerta.</string>
     <string name="posicao_falhou">Não deu para achar sua posição.</string>
     <string name="local_capturado">Localização capturada</string>
     <string name="api_fora">A API Java não está no ar. Suba o servidor na porta 8080 e tente de novo.</string>
@@ -122,7 +120,6 @@
     <string name="solicitar_titulo">Solicitar linha</string>
     <string name="solicitar_intro">Não achou sua linha? Peça o cadastro. A equipe confere e libera o QR Code.</string>
     <string name="precisa_entrar">É preciso entrar para enviar o pedido.</string>
-    <string name="km_de_voce">%1$.1f km de você</string>
     <string name="trajeto">%1$s → %2$s</string>
     <string name="servidor">Servidor: %1$s</string>
 </resources>
