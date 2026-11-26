@@ -59,6 +59,12 @@ public class LinhaActivity extends Tela {
         super.onNewIntent(intent);
         setIntent(intent);
         linha = null;
+        conteudo.setVisibility(View.GONE);
+        carregando.setVisibility(View.VISIBLE);
+        mostrarErro(erro, null);
+        android.widget.ScrollView rolagem = findViewById(R.id.rolagem);
+        if (rolagem != null) rolagem.scrollTo(0, 0);
+        carregar();
     }
 
     @Override
@@ -79,9 +85,11 @@ public class LinhaActivity extends Tela {
     }
 
     private void carregar() {
-        api.obterLinha(codigo(), new br.com.embarcai.data.Api.Callback<>() {
+        String pedido = codigo();
+        api.obterLinha(pedido, new br.com.embarcai.data.Api.Callback<>() {
             @Override
             public void onSuccess(Modelos.Linha dado) {
+                if (!pedido.equals(codigo())) return;
                 linha = dado;
                 mostrarErro(erro, null);
                 pintar(dado);
@@ -90,6 +98,7 @@ public class LinhaActivity extends Tela {
 
             @Override
             public void onError(String mensagem) {
+                if (!pedido.equals(codigo())) return;
                 if (linha == null) {
                     carregando.setVisibility(View.GONE);
                     mostrarErro(erro, mensagem);
