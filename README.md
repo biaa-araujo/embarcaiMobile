@@ -15,30 +15,21 @@ Aplicativo Android nativo, em Java, dos alertas colaborativos de ônibus do Emba
 
 A API Spring Boot está em `server/`. Os testes, o plano e a LGPD estão em `docs/`.
 
-## Como rodar
+## Para a professora testar
 
-1. Suba o Postgres. Com Docker: `docker compose up -d`.
-2. Suba a API:
+Não há site. O app abre no Android Studio, com a API deste repositório.
 
-```bash
-mvn -f server/pom.xml spring-boot:run
-```
+1. Clone https://github.com/biaa-araujo/embarcaiMobile.
+2. Instale o [Android Studio](https://developer.android.com/studio) (ele baixa o SDK) e o Java 21. O Postgres pode ser o Docker: `docker compose up -d`.
+3. Na pasta do projeto, suba a API: `mvn -f server/pom.xml spring-boot:run`. Ela fica em http://localhost:8080.
+4. No Android Studio, abra esta pasta, espere o Gradle sincronizar e crie um emulador (Device Manager). Aperte Run.
+5. O emulador já aponta para `http://10.0.2.2:8080`, que é o computador visto de dentro do emulador. Não precisa configurar isso.
 
-A API fica em [http://localhost:8080](http://localhost:8080).
+No app, consulte a linha **020**. Para entrar: `admin@embarcai.com` / `admin123`. Dá para informar uma ocorrência, ver o QR Code, abrir o assistente e a tela de Privacidade.
 
-3. Abra esta pasta no Android Studio e rode o app num emulador.
+Num celular de verdade, celular e computador precisam estar na mesma rede. Em `local.properties`, use o IP do computador, por exemplo `embarcai.api.url=http://192.168.0.10:8080`, e sincronize o Gradle de novo.
 
-O emulador fala com o computador em `http://10.0.2.2:8080`. Esse endereço está em `local.properties`:
-
-```
-embarcai.api.url=http://10.0.2.2:8080
-```
-
-No celular físico, troque pelo IP da máquina na mesma rede, por exemplo `http://192.168.0.10:8080`, e sincronize o Gradle de novo.
-
-A linha de demonstração é a **020**. A conta da equipe criada pelo servidor é `admin@embarcai.com` / `admin123`.
-
-## Testes
+Os testes automáticos, sem abrir o app:
 
 ```bash
 ./gradlew test
