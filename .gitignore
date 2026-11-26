@@ -5,3 +5,8 @@ local.properties
 captures/
 *.iml
 .DS_Store
+server/target
+uploads/
+.env
+node_modules/
+client/dist
