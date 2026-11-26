@@ -68,3 +68,7 @@ No Windows, o teste do app é `gradlew.bat test`. O plano e as evidências da AP
 ## Segurança e LGPD
 
 O tratamento de dados está em [docs/seguranca-e-lgpd.md](docs/seguranca-e-lgpd.md). No app, a tela fica em Privacidade.
+
+## Projeto Web 
+
+https://embarcai-recife.onrender.com
