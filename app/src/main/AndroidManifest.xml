@@ -4,6 +4,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
         android:name=".EmbarcaiApp"
@@ -24,6 +27,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="embarcai" android:host="linha" />
+            </intent-filter>
         </activity>
         <activity
             android:name=".ui.LinhaActivity"
@@ -32,6 +41,7 @@
         <activity android:name=".ui.RelatarActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.SucessoActivity" android:exported="false" />
         <activity android:name=".ui.QrActivity" android:exported="false" />
+        <activity android:name=".ui.FotoActivity" android:exported="false" />
         <activity android:name=".ui.LoginActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.CadastroActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.AssistenteActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />

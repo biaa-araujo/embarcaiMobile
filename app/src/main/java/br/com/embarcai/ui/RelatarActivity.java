@@ -1,12 +1,21 @@
 package br.com.embarcai.ui;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.widget.ImageView;
 import android.widget.TextView;
+import androidx.core.content.ContextCompat;
+import br.com.embarcai.util.Fotos;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import br.com.embarcai.R;
@@ -19,6 +28,19 @@ import com.google.android.material.textfield.TextInputEditText;
 public class RelatarActivity extends Tela {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private ActivityResultLauncher<String[]> pedidoLocal;
+    private final ActivityResultLauncher<Void> camera = registerForActivityResult(
+        new ActivityResultContracts.TakePicturePreview(),
+        bitmap -> {
+            if (bitmap != null) aplicarFoto(bitmap);
+        }
+    );
+    private final ActivityResultLauncher<String> galeria = registerForActivityResult(
+        new ActivityResultContracts.GetContent(),
+        uri -> {
+            if (uri != null) carregarUri(uri);
+        }
+    );
+    private ActivityResultLauncher<String> pedidoCamera;
 
     private TextView subtitulo;
     private TextView erro;
@@ -36,6 +58,10 @@ public class RelatarActivity extends Tela {
     private String local;
     private boolean enviando;
     private Runnable classificarAgendado;
+    private ImageView preview;
+    private MaterialButton removerFoto;
+    private byte[] fotoJpeg;
+    private Long relatoCriado;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,6 +71,13 @@ public class RelatarActivity extends Tela {
             resultado -> {
                 if (Localizador.permitido(this)) capturarLocal();
                 else geo.setText(R.string.gps_falhou);
+            }
+        );
+        pedidoCamera = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(),
+            permitido -> {
+                if (Boolean.TRUE.equals(permitido)) camera.launch(null);
+                else mostrarErro(erro, getString(R.string.permita_camera));
             }
         );
         if (!Sessao.logado(this)) {
@@ -89,6 +122,13 @@ public class RelatarActivity extends Tela {
             if (sugestaoTipo != null) marcar(sugestaoTipo);
         });
         enviar.setOnClickListener(v -> enviar());
+        preview = findViewById(R.id.preview);
+        removerFoto = findViewById(R.id.removerFoto);
+        findViewById(R.id.tirarFoto).setOnClickListener(v -> pedirCamera());
+        findViewById(R.id.escolherFoto).setOnClickListener(v -> {
+            if (!enviando) galeria.launch("image/*");
+        });
+        removerFoto.setOnClickListener(v -> limparFoto());
         if (Localizador.permitido(this)) capturarLocal();
         else pedidoLocal.launch(new String[] {
             android.Manifest.permission.ACCESS_FINE_LOCATION,
@@ -180,6 +220,58 @@ public class RelatarActivity extends Tela {
         });
     }
 
+    private void pedirCamera() {
+        if (enviando) return;
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+            camera.launch(null);
+        } else {
+            pedidoCamera.launch(Manifest.permission.CAMERA);
+        }
+    }
+
+    private void aplicarFoto(Bitmap bitmap) {
+        new Thread(() -> {
+            byte[] jpeg = Fotos.jpeg(bitmap);
+            Bitmap previa = Fotos.amostra(bitmap, 800);
+            runOnUiThread(() -> {
+                fotoJpeg = jpeg;
+                preview.setImageBitmap(previa);
+                preview.setVisibility(android.view.View.VISIBLE);
+                removerFoto.setVisibility(android.view.View.VISIBLE);
+                mostrarErro(erro, null);
+            });
+        }).start();
+    }
+
+    private void carregarUri(Uri uri) {
+        new Thread(() -> {
+            try (InputStream in = getContentResolver().openInputStream(uri)) {
+                if (in == null) throw new java.io.IOException();
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                byte[] buffer = new byte[8192];
+                int lido;
+                int total = 0;
+                while ((lido = in.read(buffer)) != -1) {
+                    total += lido;
+                    if (total > 12_000_000) throw new java.io.IOException();
+                    out.write(buffer, 0, lido);
+                }
+                Bitmap bitmap = Fotos.decodificar(out.toByteArray());
+                if (bitmap == null) throw new java.io.IOException();
+                runOnUiThread(() -> aplicarFoto(bitmap));
+            } catch (Exception e) {
+                runOnUiThread(() -> mostrarErro(erro, getString(R.string.foto_falhou)));
+            }
+        }).start();
+    }
+
+    private void limparFoto() {
+        fotoJpeg = null;
+        preview.setImageDrawable(null);
+        preview.setVisibility(android.view.View.GONE);
+        removerFoto.setVisibility(android.view.View.GONE);
+    }
+
     private void enviar() {
         if (tipo == null || enviando) {
             mostrarErro(erro, getString(R.string.escolha_tipo));
@@ -189,21 +281,45 @@ public class RelatarActivity extends Tela {
         enviar.setEnabled(false);
         enviar.setText(R.string.enviando);
         mostrarErro(erro, null);
-        api.criarRelato(codigo(), tipo, textoMensagem(), lat, lng, local, new br.com.embarcai.data.Api.Callback<>() {
-            @Override
-            public void onSuccess(Void dado) {
-                startActivity(Rotas.intent(RelatarActivity.this, "/linha/" + codigo() + "/sucesso"));
-                finish();
-            }
+        if (relatoCriado == null) {
+            api.criarRelato(codigo(), tipo, textoMensagem(), lat, lng, local, new br.com.embarcai.data.Api.Callback<>() {
+                @Override
+                public void onSuccess(Long id) {
+                    relatoCriado = id;
+                    enviarFotoOuConcluir();
+                }
 
-            @Override
-            public void onError(String mensagemErro) {
-                enviando = false;
-                enviar.setEnabled(true);
-                enviar.setText(R.string.enviar);
-                mostrarErro(erro, mensagemErro);
-            }
+                @Override
+                public void onError(String mensagemErro) {
+                    falhouEnvio(mensagemErro);
+                }
+            });
+            return;
+        }
+        enviarFotoOuConcluir();
+    }
+
+    private void enviarFotoOuConcluir() {
+        if (fotoJpeg == null || relatoCriado == null) {
+            concluir();
+            return;
+        }
+        api.enviarFoto(relatoCriado, fotoJpeg, new br.com.embarcai.data.Api.Callback<>() {
+            @Override public void onSuccess(Void dado) { concluir(); }
+            @Override public void onError(String mensagemErro) { falhouEnvio(mensagemErro); }
         });
+    }
+
+    private void concluir() {
+        startActivity(Rotas.intent(this, "/linha/" + codigo() + "/sucesso"));
+        finish();
+    }
+
+    private void falhouEnvio(String mensagemErro) {
+        enviando = false;
+        enviar.setEnabled(true);
+        enviar.setText(R.string.enviar);
+        mostrarErro(erro, mensagemErro);
     }
 
     private String textoMensagem() {

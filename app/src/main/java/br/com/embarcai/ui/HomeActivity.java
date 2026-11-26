@@ -1,5 +1,7 @@
 package br.com.embarcai.ui;
 
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -78,6 +80,25 @@ public class HomeActivity extends Tela {
         findViewById(R.id.privacidade).setOnClickListener(v -> Rotas.abrir(this, "/privacidade"));
         findViewById(R.id.admin).setOnClickListener(v -> Rotas.abrir(this, "/admin"));
         meusDados.setOnClickListener(v -> Rotas.abrir(this, "/conta"));
+        tratarLink(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        tratarLink(intent);
+    }
+
+    private void tratarLink(Intent intent) {
+        if (intent == null || intent.getData() == null) return;
+        Uri data = intent.getData();
+        if (!"embarcai".equals(data.getScheme()) || !"linha".equals(data.getHost())) return;
+        String codigo = data.getLastPathSegment();
+        if (codigo == null || codigo.trim().isEmpty()) return;
+        intent.setData(null);
+        setIntent(intent);
+        Rotas.abrir(this, "/linha/" + Uri.encode(codigo));
     }
 
     @Override

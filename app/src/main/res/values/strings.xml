@@ -74,7 +74,16 @@
     <string name="relatos_hoje">Relatos hoje</string>
     <string name="usuarios_ativos">Usuários ativos</string>
     <string name="precisao">Precisão</string>
-    <string name="cole_ponto">Cole no ponto. Quem escanear abre a linha.</string>
+    <string name="cole_ponto">Quem escanear abre esta linha no Embarcaí.</string>
+    <string name="foto_trajeto">Foto do trajeto</string>
+    <string name="foto_opcional">Opcional. Outras pessoas veem como está o caminho agora.</string>
+    <string name="tirar_foto">Tirar foto</string>
+    <string name="escolher_foto">Galeria</string>
+    <string name="remover_foto">Remover foto</string>
+    <string name="permita_camera">Permita a câmera para fotografar o trajeto.</string>
+    <string name="foto_falhou">Não foi possível usar essa foto.</string>
+    <string name="fotos_trajeto">Fotos do trajeto</string>
+    <string name="fotos_ajuda">Veja como está o caminho agora.</string>
     <string name="usar">Usar</string>
     <string name="obtendo_local">Obtendo sua localização…</string>
     <string name="gps_falhou">Não foi possível pegar o GPS. O relato ainda pode ser enviado.</string>

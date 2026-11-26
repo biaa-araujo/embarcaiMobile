@@ -1,5 +1,7 @@
 package br.com.embarcai.ui;
 
+import android.content.Intent;
+import android.graphics.BitmapFactory;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Handler;
@@ -8,6 +10,7 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.webkit.WebView;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.core.content.ContextCompat;
@@ -217,9 +220,12 @@ public class LinhaActivity extends Tela {
 
     private void pintarRelatos(java.util.List<Modelos.Relato> relatos) {
         LinearLayout lista = findViewById(R.id.relatosLista);
+        LinearLayout fotos = findViewById(R.id.fotosLista);
         lista.removeAllViews();
+        fotos.removeAllViews();
         ((TextView) findViewById(R.id.totalRelatos)).setText(String.valueOf(relatos.size()));
         findViewById(R.id.vazioRelatos).setVisibility(relatos.isEmpty() ? View.VISIBLE : View.GONE);
+        boolean temFoto = false;
         LayoutInflater inflater = LayoutInflater.from(this);
         for (Modelos.Relato relato : relatos) {
             View item = inflater.inflate(R.layout.item_relato, lista, false);
@@ -235,8 +241,58 @@ public class LinhaActivity extends Tela {
             MaterialButton confirmar = item.findViewById(R.id.confirmar);
             confirmar.setText(relato.confirmacoes + " " + getString(R.string.confirmacoes));
             confirmar.setOnClickListener(v -> confirmarRelato(relato.id));
+            if (relato.temFoto) {
+                temFoto = true;
+                mostrarFoto(item.findViewById(R.id.foto), relato.id, false);
+                ImageView miniatura = new ImageView(this);
+                miniatura.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                miniatura.setContentDescription(getString(R.string.foto_trajeto));
+                miniatura.setBackgroundResource(R.drawable.bg_card);
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(140), dp(140));
+                params.setMarginEnd(dp(8));
+                miniatura.setLayoutParams(params);
+                fotos.addView(miniatura);
+                mostrarFoto(miniatura, relato.id, true);
+            }
             lista.addView(item);
         }
+        findViewById(R.id.fotosBox).setVisibility(temFoto ? View.VISIBLE : View.GONE);
+    }
+
+    private void mostrarFoto(ImageView view, long id, boolean removerSeFalhar) {
+        view.setOnClickListener(v -> abrirFoto(id));
+        api.baixarFoto(id, new br.com.embarcai.data.Api.Callback<>() {
+            @Override
+            public void onSuccess(byte[] jpeg) {
+                android.graphics.Bitmap bitmap = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length);
+                if (bitmap == null) {
+                    esconderFoto(view, removerSeFalhar);
+                    return;
+                }
+                view.setImageBitmap(bitmap);
+                view.setVisibility(View.VISIBLE);
+            }
+
+            @Override
+            public void onError(String mensagem) {
+                esconderFoto(view, removerSeFalhar);
+            }
+        });
+    }
+
+    private void esconderFoto(View view, boolean remover) {
+        if (remover && view.getParent() instanceof android.view.ViewGroup grupo) {
+            grupo.removeView(view);
+            if (grupo.getChildCount() == 0) findViewById(R.id.fotosBox).setVisibility(View.GONE);
+        } else {
+            view.setVisibility(View.GONE);
+        }
+    }
+
+    private void abrirFoto(long id) {
+        Intent intent = new Intent(this, FotoActivity.class);
+        intent.putExtra("id", id);
+        startActivity(intent);
     }
 
     private void confirmarRelato(long id) {

@@ -96,7 +96,7 @@ public final class Api {
         });
     }
 
-    public void criarRelato(String codigo, String tipo, String mensagem, Double lat, Double lng, String local, Callback<Void> cb) {
+    public void criarRelato(String codigo, String tipo, String mensagem, Double lat, Double lng, String local, Callback<Long> cb) {
         JSONObject body = json("tipo", tipo, "mensagem", mensagem == null ? "" : mensagem);
         try {
             if (lat != null) body.put("latitude", lat);
@@ -106,7 +106,80 @@ public final class Api {
             cb.onError(app.getString(R.string.pedido_falhou));
             return;
         }
-        enviar("POST", "/api/linhas/" + enc(codigo) + "/relatos", body, true, vazio(cb));
+        enviar("POST", "/api/linhas/" + enc(codigo) + "/relatos", body, true, new Leitor() {
+            @Override
+            public void ok(String corpo) throws JSONException {
+                long id = new JSONObject(corpo).optLong("id");
+                if (id <= 0) cb.onError(app.getString(R.string.resposta_inesperada));
+                else cb.onSuccess(id);
+            }
+
+            @Override
+            public void erro(String mensagem) { cb.onError(mensagem); }
+        });
+    }
+
+    public void enviarFoto(long id, byte[] jpeg, Callback<Void> cb) {
+        pool.execute(() -> {
+            HttpURLConnection conexao = null;
+            try {
+                String boundary = "----Embarcai" + System.currentTimeMillis();
+                conexao = abrir("POST", "/api/relatos/" + id + "/foto");
+                String token = Sessao.token(app);
+                if (!token.isEmpty()) conexao.setRequestProperty("Authorization", "Bearer " + token);
+                conexao.setDoOutput(true);
+                conexao.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + boundary);
+                ByteArrayOutputStream corpo = new ByteArrayOutputStream();
+                corpo.write(("--" + boundary + "\r\n"
+                    + "Content-Disposition: form-data; name=\"foto\"; filename=\"trajeto.jpg\"\r\n"
+                    + "Content-Type: image/jpeg\r\n\r\n").getBytes(StandardCharsets.UTF_8));
+                corpo.write(jpeg);
+                corpo.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
+                byte[] bytes = corpo.toByteArray();
+                conexao.setFixedLengthStreamingMode(bytes.length);
+                try (OutputStream out = conexao.getOutputStream()) {
+                    out.write(bytes);
+                }
+                int status = conexao.getResponseCode();
+                if (status >= 400) {
+                    String mensagem = extrairErro(lerTexto(conexao.getErrorStream()), status);
+                    postarErro(cb, mensagem);
+                    return;
+                }
+                if (!ativo) return;
+                main.post(() -> {
+                    if (ativo) cb.onSuccess(null);
+                });
+            } catch (IOException e) {
+                postarErro(cb, app.getString(R.string.api_fora));
+            } finally {
+                if (conexao != null) conexao.disconnect();
+            }
+        });
+    }
+
+    public void baixarFoto(long id, Callback<byte[]> cb) {
+        pool.execute(() -> {
+            HttpURLConnection conexao = null;
+            try {
+                conexao = abrir("GET", "/api/relatos/" + id + "/foto");
+                conexao.setRequestProperty("Accept", "image/jpeg, image/png");
+                int status = conexao.getResponseCode();
+                if (status >= 400) {
+                    postarErro(cb, extrairErro(lerTexto(conexao.getErrorStream()), status));
+                    return;
+                }
+                byte[] imagem = lerBytes(conexao.getInputStream());
+                if (!ativo) return;
+                main.post(() -> {
+                    if (ativo) cb.onSuccess(imagem);
+                });
+            } catch (IOException e) {
+                postarErro(cb, app.getString(R.string.foto_falhou));
+            } finally {
+                if (conexao != null) conexao.disconnect();
+            }
+        });
     }
 
     public void confirmar(long id, Callback<Void> cb) {
@@ -189,6 +262,7 @@ public final class Api {
             HttpURLConnection conexao = null;
             try {
                 conexao = abrir("GET", "/api/linhas/" + enc(codigo) + "/qrcode");
+                conexao.setRequestProperty("Accept", "image/png");
                 int status = conexao.getResponseCode();
                 if (status >= 400) {
                     String mensagem = extrairErro(lerTexto(conexao.getErrorStream()), status);

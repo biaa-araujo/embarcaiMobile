@@ -84,6 +84,7 @@ public final class Modelos {
         public final String confiabilidade;
         public final String confiabilidadeRotulo;
         public final String local;
+        public final boolean temFoto;
 
         public Relato(
             long id,
@@ -94,7 +95,8 @@ public final class Modelos {
             String createdAt,
             String confiabilidade,
             String confiabilidadeRotulo,
-            String local
+            String local,
+            boolean temFoto
         ) {
             this.id = id;
             this.tipo = tipo;
@@ -105,6 +107,7 @@ public final class Modelos {
             this.confiabilidade = confiabilidade;
             this.confiabilidadeRotulo = confiabilidadeRotulo;
             this.local = local;
+            this.temFoto = temFoto;
         }
 
         public static Relato de(JSONObject json) {
@@ -117,7 +120,8 @@ public final class Modelos {
                 texto(json, "created_at"),
                 texto(json, "confiabilidade"),
                 texto(json, "confiabilidade_rotulo"),
-                texto(json, "local")
+                texto(json, "local"),
+                json.optBoolean("tem_foto")
             );
         }
     }
