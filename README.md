@@ -1,42 +1,69 @@
 # Embarcaí Android
 
-Aplicativo Android nativo, em Java, dos alertas colaborativos de ônibus do Embarcaí no Grande Recife. 
+Aplicativo Android nativo, em Java, dos alertas colaborativos de ônibus do Embarcaí na Região Metropolitana do Recife.
+
+A API Spring Boot está em `server/`. O plano de testes e a documentação de LGPD estão em `docs/`.
 
 ## O que o app faz
 
 - Consulta de linha pelo número
 - Ocorrências com foto do trajeto, confirmação e previsão da IA
-- Relato com classificação automática do texto
-- QR Code que abre a linha no aplicativo
+- Relato com classificação automática do tipo (trânsito, alagamento, bloqueio ou acidente)
+- QR Code da linha: a câmera do celular lê o código e abre a linha no aplicativo
 - Assistente
 - Conta, cadastro com consentimento e exclusão dos dados
 - Pedido de linha nova
-- Área da equipe: pedidos, cadastro e QR Code
+- Área da equipe: pedidos, cadastro de linha e QR Code
 
-A API Spring Boot está em `server/`. Os testes, o plano e a LGPD estão em `docs/`.
-
-## Para testar
+## Como testar
 
 O app abre no Android Studio, com a API deste repositório.
 
-1. Clone https://github.com/biaa-araujo/embarcaiMobile.
-2. Instale o [Android Studio](https://developer.android.com/studio) (ele baixa o SDK) e o Java 21. O Postgres pode ser o Docker: `docker compose up -d`.
-3. Na pasta do projeto, suba a API: `mvn -f server/pom.xml spring-boot:run`. Ela fica em http://localhost:8080.
-4. No Android Studio, abra esta pasta, espere o Gradle sincronizar e crie um emulador (Device Manager). Aperte Run.
-5. O emulador já aponta para `http://10.0.2.2:8080`, que é o computador visto de dentro do emulador. Não precisa configurar isso.
+### Pré-requisitos
 
-No app, consulte as linhas. Para entrar como administrador: `admin@embarcai.com` / `admin123`. Dá para informar uma ocorrência, ver o QR Code, abrir o assistente e a tela de Privacidade.
+- [Android Studio](https://developer.android.com/studio), que baixa o Android SDK
+- Java 21
+- Docker, para o PostgreSQL
 
-Num celular de verdade, celular e computador precisam estar na mesma rede. Em `local.properties`, use o IP do computador, por exemplo `embarcai.api.url=http://192.168.0.10:8080`, e sincronize o Gradle de novo.
+### Banco e API
 
-Os testes automáticos, sem abrir o app:
+```bash
+git clone https://github.com/biaa-araujo/embarcaiMobile.git
+cd embarcaiMobile
+docker compose up -d
+mvn -f server/pom.xml spring-boot:run
+```
+
+A API fica em http://localhost:8080.
+
+### App no emulador
+
+1. Abra a pasta do projeto no Android Studio e espere o Gradle sincronizar.
+2. Crie ou escolha um dispositivo no Device Manager e aperte Run.
+3. O emulador já usa `http://10.0.2.2:8080`, que é o computador visto de dentro do emulador. Não precisa configurar isso.
+
+No app, consulte a linha `020`. Para entrar como administrador: `admin@embarcai.com` / `admin123`. Dá para informar uma ocorrência, ver o QR Code, abrir uma linha alternativa, usar o assistente e a tela de Privacidade.
+
+### Celular físico
+
+O celular e o computador precisam estar na mesma rede Wi-Fi. No `local.properties` da raiz do projeto, acrescente o IP do computador:
+
+```properties
+embarcai.api.url=http://192.168.0.10:8080
+```
+
+Troque `192.168.0.10` pelo IPv4 da máquina. Sincronize o Gradle de novo e rode no aparelho pelo USB. O endereço entra no app na hora da compilação, então uma mudança no IP pede outro Sync e outro Run.
+
+Para gerar um APK, use Build > Build APK(s) depois de definir essa URL. O arquivo sai em `app/build/outputs/apk/debug/app-debug.apk`. No emulador, esse arquivo pode ser arrastado para a janela do dispositivo. No celular, o APK precisa ter sido gerado com o IP do computador. Esse arquivo não vai no Git e não abre no iPhone.
+
+## Testes automatizados
 
 ```bash
 ./gradlew test
 mvn -f server/pom.xml test
 ```
 
-O plano e as evidências da API estão em [docs/plano-de-testes.md](docs/plano-de-testes.md).
+No Windows, o teste do app é `gradlew.bat test`. O plano e as evidências da API estão em [docs/plano-de-testes.md](docs/plano-de-testes.md).
 
 ## Segurança e LGPD
 
