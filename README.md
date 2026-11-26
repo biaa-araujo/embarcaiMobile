@@ -1,6 +1,6 @@
 # Embarcaí Android
 
-Aplicativo Android nativo, em Java, dos alertas colaborativos de ônibus do Embarcaí no Grande Recife. Este repositório é só o mobile: o app e a API que ele usa. Não há site.
+Aplicativo Android nativo, em Java, dos alertas colaborativos de ônibus do Embarcaí no Grande Recife. 
 
 ## O que o app faz
 
