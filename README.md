@@ -15,9 +15,9 @@ Aplicativo Android nativo, em Java, dos alertas colaborativos de ônibus do Emba
 
 A API Spring Boot está em `server/`. Os testes, o plano e a LGPD estão em `docs/`.
 
-## Para a professora testar
+## Para testar
 
-Não há site. O app abre no Android Studio, com a API deste repositório.
+O app abre no Android Studio, com a API deste repositório.
 
 1. Clone https://github.com/biaa-araujo/embarcaiMobile.
 2. Instale o [Android Studio](https://developer.android.com/studio) (ele baixa o SDK) e o Java 21. O Postgres pode ser o Docker: `docker compose up -d`.
@@ -25,7 +25,7 @@ Não há site. O app abre no Android Studio, com a API deste repositório.
 4. No Android Studio, abra esta pasta, espere o Gradle sincronizar e crie um emulador (Device Manager). Aperte Run.
 5. O emulador já aponta para `http://10.0.2.2:8080`, que é o computador visto de dentro do emulador. Não precisa configurar isso.
 
-No app, consulte a linha **020**. Para entrar: `admin@embarcai.com` / `admin123`. Dá para informar uma ocorrência, ver o QR Code, abrir o assistente e a tela de Privacidade.
+No app, consulte as linhas. Para entrar como administrador: `admin@embarcai.com` / `admin123`. Dá para informar uma ocorrência, ver o QR Code, abrir o assistente e a tela de Privacidade.
 
 Num celular de verdade, celular e computador precisam estar na mesma rede. Em `local.properties`, use o IP do computador, por exemplo `embarcai.api.url=http://192.168.0.10:8080`, e sincronize o Gradle de novo.
 
