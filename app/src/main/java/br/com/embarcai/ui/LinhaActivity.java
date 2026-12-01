@@ -47,6 +47,8 @@ public class LinhaActivity extends Tela {
         conteudo = findViewById(R.id.conteudo);
         mapa = findViewById(R.id.mapa);
         mapa.getSettings().setJavaScriptEnabled(true);
+        mapa.getSettings().setDomStorageEnabled(true);
+        mapa.getSettings().setUserAgentString("EmbarcaiAndroid/1.0 (projeto academico Grande Recife)");
         findViewById(R.id.informar).setOnClickListener(v -> informar());
         findViewById(R.id.linkAssistente).setOnClickListener(v ->
             Rotas.abrir(this, "/assistente?linha=" + android.net.Uri.encode(codigo()))

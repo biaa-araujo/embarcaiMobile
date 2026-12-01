@@ -1,5 +1,6 @@
 package br.com.embarcai.ui;
 
+import android.Manifest;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -12,7 +13,10 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import androidx.annotation.NonNull;
+import androidx.core.app.ActivityCompat;
 import br.com.embarcai.R;
+import br.com.embarcai.data.Localizador;
 import br.com.embarcai.data.Modelos;
 import br.com.embarcai.data.Sessao;
 import com.google.android.material.button.MaterialButton;
@@ -20,8 +24,10 @@ import com.google.android.material.textfield.TextInputEditText;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 public class HomeActivity extends Tela {
+    private static final int REQ_LOCAL = 101;
     private final Handler handler = new Handler(Looper.getMainLooper());
 
     private TextInputEditText busca;
@@ -35,6 +41,9 @@ public class HomeActivity extends Tela {
     private List<Modelos.Linha> linhas = Collections.emptyList();
     private int geracao;
     private Runnable buscaAgendada;
+    private Double minhaLat;
+    private Double minhaLng;
+    private boolean modoProximas;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -50,13 +59,14 @@ public class HomeActivity extends Tela {
         progresso = findViewById(R.id.progresso);
         servidor.setText(getString(R.string.servidor, api.baseUrl()));
 
+        findViewById(R.id.proximas).setOnClickListener(v -> buscarProximas());
         busca.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
             @Override public void afterTextChanged(Editable s) { agendar(); }
         });
         findViewById(R.id.consultar).setOnClickListener(v -> consultar());
-        solicitar.setOnClickListener(v -> Rotas.abrir(this, "/solicitar-linha?codigo=" + android.net.Uri.encode(textoBusca())));
+        solicitar.setOnClickListener(v -> Rotas.abrir(this, "/solicitar-linha?codigo=" + Uri.encode(textoBusca())));
         findViewById(R.id.assistente).setOnClickListener(v -> Rotas.abrir(this, "/assistente"));
         findViewById(R.id.sobre).setOnClickListener(v -> Rotas.abrir(this, "/sobre"));
         findViewById(R.id.privacidade).setOnClickListener(v -> Rotas.abrir(this, "/privacidade"));
@@ -93,6 +103,7 @@ public class HomeActivity extends Tela {
     @Override
     protected void onDestroy() {
         if (buscaAgendada != null) handler.removeCallbacks(buscaAgendada);
+        Localizador.parar();
         super.onDestroy();
     }
 
@@ -112,6 +123,45 @@ public class HomeActivity extends Tela {
         meusDados.setVisibility(View.VISIBLE);
     }
 
+    private void buscarProximas() {
+        if (!Localizador.permitido(this)) {
+            ActivityCompat.requestPermissions(
+                    this,
+                    new String[] {
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION
+                    },
+                    REQ_LOCAL
+            );
+            return;
+        }
+        progresso.setVisibility(View.VISIBLE);
+        mostrarErro(erro, null);
+        Localizador.posicao(this, new Localizador.Ponto() {
+            @Override
+            public void onPonto(double lat, double lng) {
+                minhaLat = lat;
+                minhaLng = lng;
+                modoProximas = true;
+                buscar();
+            }
+
+            @Override
+            public void onErro(String mensagem) {
+                progresso.setVisibility(View.GONE);
+                mostrarErro(erro, mensagem);
+            }
+        });
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_LOCAL && Localizador.permitido(this)) {
+            buscarProximas();
+        }
+    }
+
     private void agendar() {
         if (buscaAgendada != null) handler.removeCallbacks(buscaAgendada);
         buscaAgendada = this::buscar;
@@ -122,7 +172,7 @@ public class HomeActivity extends Tela {
         int atual = ++geracao;
         String q = textoBusca();
         progresso.setVisibility(View.VISIBLE);
-        api.listarLinhas(q, null, null, new br.com.embarcai.data.Api.Callback<>() {
+        api.listarLinhas(q, minhaLat, minhaLng, new br.com.embarcai.data.Api.Callback<>() {
             @Override
             public void onSuccess(List<Modelos.Linha> lista) {
                 if (atual != geracao) return;
@@ -153,16 +203,18 @@ public class HomeActivity extends Tela {
             View item = inflater.inflate(R.layout.item_linha, sugestoes, false);
             ((TextView) item.findViewById(R.id.badge)).setText(linha.codigo);
             ((TextView) item.findViewById(R.id.nome)).setText(linha.nome);
-            ((TextView) item.findViewById(R.id.detalhe)).setText(
-                getString(R.string.trajeto, linha.origem, linha.destino)
-            );
+            String trajeto = getString(R.string.trajeto, linha.origem, linha.destino);
+            if (linha.distanciaKm != null) {
+                trajeto = String.format(Locale.forLanguageTag("pt-BR"), "📍 %.1f km · %s", linha.distanciaKm, trajeto);
+            }
+            ((TextView) item.findViewById(R.id.detalhe)).setText(trajeto);
             item.setOnClickListener(v -> Rotas.abrir(this, "/linha/" + linha.codigo));
             sugestoes.addView(item);
         }
     }
 
     private List<Modelos.Linha> visiveis(String q) {
-        if (!q.isEmpty()) {
+        if (!q.isEmpty() || modoProximas) {
             return new ArrayList<>(linhas.subList(0, Math.min(6, linhas.size())));
         }
         for (Modelos.Linha linha : linhas) {
