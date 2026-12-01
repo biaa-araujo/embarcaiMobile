@@ -17,6 +17,8 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 public final class Api {
+    private static final String RENDER_URL = "https://embarcai-api.onrender.com";
+
     public interface Callback<T> {
         void onSuccess(T dado);
         void onError(String mensagem);
@@ -31,6 +33,9 @@ public final class Api {
     public Api(Context context) {
         this.app = context.getApplicationContext();
         String url = BuildConfig.API_BASE_URL == null ? "" : BuildConfig.API_BASE_URL.trim();
+        if (url.isEmpty() || url.contains("10.0.2.2") || url.contains("localhost")) {
+            url = RENDER_URL;
+        }
         if (url.endsWith("/")) url = url.substring(0, url.length() - 1);
         this.base = url;
     }
@@ -131,8 +136,8 @@ public final class Api {
                 conexao.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + boundary);
                 ByteArrayOutputStream corpo = new ByteArrayOutputStream();
                 corpo.write(("--" + boundary + "\r\n"
-                    + "Content-Disposition: form-data; name=\"foto\"; filename=\"trajeto.jpg\"\r\n"
-                    + "Content-Type: image/jpeg\r\n\r\n").getBytes(StandardCharsets.UTF_8));
+                        + "Content-Disposition: form-data; name=\"foto\"; filename=\"trajeto.jpg\"\r\n"
+                        + "Content-Type: image/jpeg\r\n\r\n").getBytes(StandardCharsets.UTF_8));
                 corpo.write(jpeg);
                 corpo.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
                 byte[] bytes = corpo.toByteArray();
@@ -352,8 +357,8 @@ public final class Api {
 
     private HttpURLConnection abrir(String metodo, String caminho) throws IOException {
         HttpURLConnection conexao = (HttpURLConnection) new URL(base + caminho).openConnection();
-        conexao.setConnectTimeout(12000);
-        conexao.setReadTimeout(20000);
+        conexao.setConnectTimeout(60000);
+        conexao.setReadTimeout(60000);
         conexao.setRequestMethod(metodo);
         conexao.setRequestProperty("Accept", "application/json");
         return conexao;
