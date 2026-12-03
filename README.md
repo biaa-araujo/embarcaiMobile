@@ -128,13 +128,13 @@ O que é coletado, para quê e por quanto tempo está em [docs/seguranca-e-lgpd.
 A conta só nasce se a pessoa aceitar o tratamento. Nome, e-mail e a data desse aceite identificam a conta. A senha não volta na API. A localização só é lida com permissão, para ordenar linhas próximas e para marcar o ponto do alerta, e não fica em segundo plano. O alerta público mostra o tipo, a mensagem e o nome de quem avisou, e sai da lista ativa em 2 horas.
 
 ## Equipe
-Arthur Alisson Silva Gomes de Lima / RA: 157263
-Alessandra Khawanne Lima Feitosa / RA: 157389
-Beatriz de Castro Medeiros / RA: 157707
-Carlos Henrique dos Santos Silva / RA: 157866
-David Richard Oliveira da Silva / RA: 158177
-Gabriel Alves de Andrade / RA: 158100
-Mayara Beatriz da Luz Araújo / RA: 158192
+- Arthur Alisson Silva Gomes de Lima / RA: 157263
+- Alessandra Khawanne Lima Feitosa / RA: 157389
+- Beatriz de Castro Medeiros / RA: 157707
+- Carlos Henrique dos Santos Silva / RA: 157866
+- David Richard Oliveira da Silva / RA: 158177
+- Gabriel Alves de Andrade / RA: 158100
+- Mayara Beatriz da Luz Araújo / RA: 158192
 
 ## Professor
 Diogenes Carvalho Matias
