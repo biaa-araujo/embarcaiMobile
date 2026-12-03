@@ -1,44 +1,75 @@
-# Embarcaí Mobile — Mobilidade Urbana Colaborativa (Grande Recife)
+# Embarcaí Android
 
-Aplicativo Android nativo desenvolvido em **Java** para consulta em tempo real de linhas de ônibus, alertas colaborativos entre passageiros, previsão de atrasos com Inteligência Artificial e localização de linhas próximas na **Região Metropolitana do Recife (RMR)**.
+Aplicativo Android nativo, em Java, dos alertas colaborativos de ônibus do Embarcaí na Região Metropolitana do Recife.
 
-O app se conecta à API REST **Java Spring Boot** hospedada em nuvem no **Render** (`https://embarcai-api.onrender.com`), compartilhando a mesma base de dados da versão web do projeto.
+A API Spring Boot está em `server/`. O plano de testes e a LGPD estão em `docs/`. A versão web fica em https://embarcai-recife.onrender.com.
 
----
+## O que o app faz
 
-## Principais Funcionalidades
+- Consulta de linha pelo número, com sugestões enquanto a pessoa digita
+- Linhas próximas, usando o GPS para ordenar pela distância
+- Ocorrências com foto do trajeto, confirmação e previsão da IA
+- Relato com classificação automática do tipo: trânsito, alagamento, bloqueio ou acidente
+- Mapa do trajeto com OpenStreetMap
+- QR Code da linha. O aplicativo mostra o código `embarcai://linha/{codigo}`; a câmera do celular lê e abre a linha
+- Assistente, previsão de atraso e linhas alternativas
+- Conta, cadastro com consentimento e exclusão dos dados
+- Pedido de linha nova
+- Área da equipe: pedidos, cadastro de linha e QR Code
 
-* **Consulta de Linhas & Busca Inteligente:** Pesquisa rápida por código ou nome da linha com sugestões instantâneas e solicitação de cadastro de novas linhas.
-* **Linhas Próximas de Mim (Geolocalização):** Utiliza o GPS do aparelho (`LocationManager`) para ordenar as linhas mais próximas da localização atual do usuário e exibir a distância estimada em quilômetros.
-* **Mapa Interativo do Trajeto:** Visualização da localização e área de cobertura da linha integrada via `WebView` com **OpenStreetMap**.
-* **Alertas Colaborativos & Evidências Fotográficas:** Passageiros autenticados podem registrar relatos em tempo real (lotação, atraso, trânsito intenso, alagamento, desvio), anexar fotos do trajeto e confirmar relatos de outros usuários.
-* **Assistente Virtual & Previsão por IA:**
-  * Classificação automática da gravidade e categoria dos relatos via **Naive Bayes**.
-  * Cálculo de risco de atraso por linha e horário.
-  * Sugestão de linhas alternativas para o mesmo trajeto e chat interativo para dúvidas rápidas.
-* **Integração via QR Code & Deep Links:** Leitura e compartilhamento de páginas diretas de linhas através do esquema `embarcai://linha/{codigo}`.
-* **Privacidade e Conformidade com a LGPD:** Fluxo de cadastro com termo de consentimento explícito, visualização de dados pessoais (`/conta`) e opção de exclusão definitiva da conta e dados associados.
+## Como testar
 
----
+O app abre no Android Studio. Sem configuração extra, ele usa a API em https://embarcai-api.onrender.com. A primeira consulta pode demorar enquanto o serviço no Render acorda.
 
-## Tecnologias Utilizadas
+### Pré-requisitos
 
-* **Mobile (Android Nativo):** Java 17, Android SDK, Material Design 3, `WebView` (OpenStreetMap), `HttpURLConnection` assíncrono com `ExecutorService`, `LocationManager` (GPS).
-* **Backend & Inteligência Artificial:** Java 21, Spring Boot 3.3.4, Spring Security (JWT), PostgreSQL, ZXing (geração de QR Code), classificador Naive Bayes embarcado.
-* **Infraestrutura & Deploy:** Render (API em produção), Docker & Docker Compose (ambiente local), JUnit / MockMvc.
+- [Android Studio](https://developer.android.com/studio), que baixa o Android SDK
+- Java 21, para subir a API desta pasta
 
----
+### App no emulador
 
-## Estrutura do Repositório
+1. Clone o repositório:
 
-```text
-embarcaiMobile/
-├── app/                              # Projeto Android nativo (Java)
-│   └── src/main/
-│       ├── java/br/com/embarcai/
-│       │   ├── data/                 # Cliente HTTP (Api.java), GPS (Localizador.java), modelos e sessão JWT
-│       │   └── ui/                   # Activities (Home, Linha, Relato, Assistente, Login, Conta, Admin, QR)
-│       └── res/                      # Layouts XML, temas Material 3, strings e ícones
-├── server/                           # Backend Spring Boot + PostgreSQL + IA
-├── docs/                             # Documentação técnica e plano de testes
-└── docker-compose.yml                # Orquestração local do banco PostgreSQL
+```bash
+git clone https://github.com/biaa-araujo/embarcaiMobile.git
+cd embarcaiMobile
+```
+
+2. Abra a pasta no Android Studio e espere o Gradle sincronizar.
+3. Crie ou escolha um dispositivo no Device Manager e aperte Run.
+
+No app, consulte a linha `020`. Para entrar como administrador: `admin@embarcai.com` / `admin123`. Dá para informar uma ocorrência, ver o QR Code, abrir uma linha alternativa, usar o assistente e a tela de Privacidade.
+
+O emulador não tem GPS próprio. Para “Linhas próximas de mim” e para o ponto da ocorrência, abra os três pontinhos do painel, vá em Location, escolha um lugar e envie. Na ocorrência, toque na linha da localização para buscar de novo.
+
+### API local
+
+Para usar o servidor deste repositório em vez do Render:
+
+```bash
+docker compose up -d
+mvn -f server/pom.xml spring-boot:run
+```
+
+A API fica em http://localhost:8080. No `local.properties` da raiz, coloque o IP do computador na rede, não `localhost` nem `10.0.2.2`. Esses dois endereços são trocados pelo Render dentro do app.
+
+```properties
+embarcai.api.url=http://192.168.0.10:8080
+```
+
+Troque `192.168.0.10` pelo IPv4 da máquina. Sincronize o Gradle e rode de novo. O endereço entra no app na compilação.
+
+No celular, o aparelho e o computador precisam estar na mesma rede Wi-Fi, com essa mesma propriedade. Para gerar um APK, use Build > Build APK(s) depois de definir a URL. O arquivo sai em `app/build/outputs/apk/debug/app-debug.apk`. Ele não vai no Git e não abre no iPhone.
+
+## Testes automatizados
+
+```bash
+./gradlew test
+mvn -f server/pom.xml test
+```
+
+No Windows, o teste do app é `gradlew.bat test`. O plano e as evidências da API estão em [docs/plano-de-testes.md](docs/plano-de-testes.md).
+
+## Segurança e LGPD
+
+O tratamento de dados está em [docs/seguranca-e-lgpd.md](docs/seguranca-e-lgpd.md). No app, a tela fica em Privacidade.
