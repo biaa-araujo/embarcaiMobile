@@ -137,4 +137,4 @@ A conta só nasce se a pessoa aceitar o tratamento. Nome, e-mail e a data desse 
 - Mayara Beatriz da Luz Araújo / RA: 158192
 
 ## Professor
-Diogenes Carvalho Matias
+- Diogenes Matias Carvalho
